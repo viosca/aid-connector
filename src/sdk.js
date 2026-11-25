@@ -154,6 +154,19 @@ class AIDGraphQLClient {
         return data.user;
     }
 
+    async getUserByUsername(username, signal) {
+        try {
+            const data = await this.request("GetPublicUser", QUERIES.PUBLIC_USER_QUERY, { username }, signal);
+            return data?.user || null;
+        } catch (err) {
+            const msg = err && err.message ? err.message : String(err);
+            if (/User not found|BAD_USER_INPUT/i.test(msg)) {
+                return null;
+            }
+            throw err;
+        }
+    }
+
     async searchContent(input, signal) {
         const data = await this.request("SearchMyContent", QUERIES.SEARCH_CONTENT_QUERY, { input }, signal);
         return data.search;

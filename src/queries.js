@@ -21,6 +21,18 @@ const USER_QUERY = `
   }
 `;
 
+const PUBLIC_USER_QUERY = `
+  query GetPublicUser($username: String) {
+    user(username: $username) {
+      id
+      publicId
+      username
+      createdAt
+      publishedCreationsCount
+    }
+  }
+`;
+
 const SEARCH_CONTENT_QUERY = `
   query SearchMyContent($input: SearchInput!) {
     search(input: $input) {
@@ -37,8 +49,21 @@ const SEARCH_CONTENT_QUERY = `
         editedAt
         deletedAt
         published
+        unlisted
+        isOwner
+        usesScripts
+        thirdPerson
+        contentRating
         tags
         actionCount
+        adventuresPlayed
+        voteCount
+        saveCount
+        commentCount
+        user {
+          id
+          username
+        }
       }
     }
   }
@@ -506,6 +531,7 @@ const CHECK_ACTION_REQUEST_MUTATION = `
 
 const QUERIES = {
     USER_QUERY,
+    PUBLIC_USER_QUERY,
     SEARCH_CONTENT_QUERY,
     GET_ADVENTURE_QUERY,
     GET_ADVENTURE_SCRIPTS_QUERY,

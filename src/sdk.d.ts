@@ -80,6 +80,7 @@ export declare class AIDGraphQLClient implements AidGraphQLTransport {
         signalOrRetry?: AbortSignal | boolean | { signal?: AbortSignal; isRetry?: boolean }
     ): Promise<T>;
     getCurrentUser(signal?: AbortSignal): Promise<any>;
+    getUserByUsername(username: string, signal?: AbortSignal): Promise<Record<string, unknown> | null>;
     searchContent(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
     getAdventure(shortId: string, signal?: AbortSignal): Promise<any>;
     getStoryCards(shortId: string, signal?: AbortSignal): Promise<AidStoryCardLike[]>;
