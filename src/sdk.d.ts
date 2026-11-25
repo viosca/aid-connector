@@ -1,0 +1,152 @@
+export const AID_DEFAULT_ENDPOINT: string;
+
+export const QUERIES: Record<string, string>;
+
+export interface AidStoryCardInput {
+    id?: string;
+    shortId: string;
+    contentType?: string;
+    type?: string;
+    title?: string;
+    description?: string;
+    isSpoiler?: boolean;
+    isPinned?: boolean;
+    showInStoryCards?: boolean;
+    keys?: string;
+    value?: string;
+    useForCharacterCreation?: boolean;
+    autoGenerate?: boolean;
+    useBetaGenerator?: boolean;
+    instructions?: string;
+    storyInformation?: string;
+    commandTemplate?: string;
+    formattingMode?: string;
+    temperature?: number;
+    includeStorySummary?: boolean;
+}
+
+export interface AidStoryCardLike {
+    id: string;
+    contentType?: string;
+    title?: string | null;
+    type?: string | null;
+    keys?: string | null;
+    value?: string | null;
+    description?: string | null;
+    isPinned?: boolean | null;
+    useForCharacterCreation?: boolean | null;
+    updatedAt?: string | null;
+}
+
+export interface AidGraphQLTransport {
+    request<T = unknown>(
+        operationName: string,
+        query: string,
+        variables?: Record<string, unknown>,
+        signal?: AbortSignal
+    ): Promise<T>;
+}
+
+export interface AIDGraphQLClientOptions {
+    endpoint?: string;
+    token?: string | null;
+    getAuthHeader?: () => string | Promise<string>;
+    onUnauthorized?: () => Promise<string | null | void>;
+    fetchImpl?: typeof fetch;
+    transport?: AidGraphQLTransport;
+    allowPublish?: boolean;
+    userAgent?: string;
+}
+
+export interface AidMutationResponse<T = any> {
+    code?: string | null;
+    success: boolean;
+    message?: string | null;
+    stateRevision?: string | null;
+    storyCard?: T;
+    adventure?: T;
+    scenario?: T;
+}
+
+export declare class AIDGraphQLClient implements AidGraphQLTransport {
+    endpoint: string;
+    token: string | null;
+    allowPublish: boolean;
+    constructor(options?: AIDGraphQLClientOptions);
+    request<T = any>(
+        operationName: string,
+        query: string,
+        variables?: Record<string, unknown>,
+        signalOrRetry?: AbortSignal | boolean | { signal?: AbortSignal; isRetry?: boolean }
+    ): Promise<T>;
+    getCurrentUser(signal?: AbortSignal): Promise<any>;
+    searchContent(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
+    getAdventure(shortId: string, signal?: AbortSignal): Promise<any>;
+    getStoryCards(shortId: string, signal?: AbortSignal): Promise<AidStoryCardLike[]>;
+    createStoryCard(input: AidStoryCardInput, signal?: AbortSignal): Promise<AidMutationResponse<AidStoryCardLike>>;
+    updateStoryCard(
+        shortId: string,
+        card: AidStoryCardLike,
+        updates?: Partial<AidStoryCardInput>,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse<AidStoryCardLike>>;
+    deleteStoryCard(
+        shortId: string,
+        cardId: string,
+        contentType?: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    updateAdventurePlot(
+        input: { shortId: string; memory?: string; authorsNote?: string; thirdPerson?: boolean },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    updateAdventureDetails(
+        input: {
+            shortId: string;
+            title?: string;
+            description?: string;
+            image?: string;
+            tags?: string[];
+            contentRating?: string;
+            allowComments?: boolean;
+        },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    updateAdventureState(
+        input: { shortId: string; state: Record<string, unknown> },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    deleteAdventure(shortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    restoreAdventure(shortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    getScenario(shortId: string, viewPublished?: boolean, signal?: AbortSignal): Promise<any>;
+    createScenario(input: Record<string, unknown>, signal?: AbortSignal): Promise<AidMutationResponse>;
+    updateScenario(input: Record<string, unknown>, signal?: AbortSignal): Promise<AidMutationResponse>;
+    updateScenarioScripts(
+        shortId: string,
+        scripts: { sharedLibrary?: string; onInput?: string; onModelContext?: string; onOutput?: string },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    deleteScenario(shortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    restoreScenario(shortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    publishScenario(shortId: string, publication?: Record<string, unknown>, options?: { force?: boolean }): Promise<any>;
+    playAdventure(scenarioShortId: string, options?: Record<string, unknown>): Promise<any>;
+    setAdventureScriptEnabled(
+        adventureShortId: string,
+        scriptShortId: string,
+        enabled?: boolean,
+        signal?: AbortSignal
+    ): Promise<any>;
+    attachScenarioScript(scenarioShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<any>;
+    detachScenarioScript(scenarioShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<any>;
+    getScenarioScripts(scenarioShortId: string, signal?: AbortSignal): Promise<any[]>;
+    getAdventureScripts(adventureShortId: string, signal?: AbortSignal): Promise<any[]>;
+    actionRequest(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
+    checkActionRequest(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
+}
+
+export declare function assertPublishAllowed(query: string, force?: boolean): void;
+export declare function generateStoryCardId(): string;
+export declare function stripAuthPrefix(token: string): string;
+export declare function formatFirebaseHeader(token: string): string;
+export declare function decodeBase64Url(str: string): string;
+export declare function isJwtExpired(token: string, nowMs?: number): boolean;

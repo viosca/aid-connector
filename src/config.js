@@ -8,12 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 
-// Automatically load .env file if present in workspace root or package root
-function loadEnv() {
-    const candidatePaths = [
-        path.resolve(process.cwd(), ".env"),
-        path.resolve(__dirname, "..", ".env")
-    ];
+function loadEnvFromPaths(candidatePaths) {
     for (const envPath of candidatePaths) {
         if (fs.existsSync(envPath)) {
             try {
@@ -38,6 +33,24 @@ function loadEnv() {
             }
         }
     }
+    try {
+        config.graphqlEndpoint = process.env.AID_GRAPHQL_ENDPOINT || config.graphqlEndpoint;
+        config.accessToken = process.env.AID_ACCESS_TOKEN || process.env.AID_TOKEN || config.accessToken;
+        config.email = process.env.AID_EMAIL || config.email;
+        config.password = process.env.AID_PASSWORD || config.password;
+        config.defaultScenarioId = process.env.AID_DEFAULT_SCENARIO_ID || config.defaultScenarioId;
+        config.defaultAdventureId = process.env.AID_DEFAULT_ADVENTURE_ID || config.defaultAdventureId;
+    } catch (_) {
+        // Initial loadEnv() runs before const config is initialized; defaults below pick up process.env
+    }
+}
+
+// Automatically load .env file if present in workspace root or package root
+function loadEnv() {
+    loadEnvFromPaths([
+        path.resolve(process.cwd(), ".env"),
+        path.resolve(__dirname, "..", ".env")
+    ]);
 }
 
 loadEnv();
@@ -58,13 +71,14 @@ const config = {
     },
 
     // Auth credentials
-    accessToken: process.env.AID_ACCESS_TOKEN || "",
+    accessToken: process.env.AID_ACCESS_TOKEN || process.env.AID_TOKEN || "",
     email: process.env.AID_EMAIL || "",
     password: process.env.AID_PASSWORD || "",
 
     // Defaults for testing
     defaultScenarioId: process.env.AID_DEFAULT_SCENARIO_ID || "",
-    defaultAdventureId: process.env.AID_DEFAULT_ADVENTURE_ID || ""
+    defaultAdventureId: process.env.AID_DEFAULT_ADVENTURE_ID || "",
+    loadEnvFromPaths
 };
 
 module.exports = config;

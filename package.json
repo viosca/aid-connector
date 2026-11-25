@@ -1,8 +1,25 @@
 {
   "name": "aid-connector",
-  "version": "0.1.0",
-  "description": "Headless scenario CI/CD, regression testing harness, and developer bridge for AI Dungeon QuickJS scripts",
+  "version": "0.2.0",
+  "description": "Headless scenario CI/CD, regression testing harness, and universal GraphQL SDK for AI Dungeon",
   "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./sdk": {
+      "types": "./src/sdk.d.ts",
+      "default": "./src/sdk.js"
+    },
+    "./browser-auth": {
+      "types": "./src/browser-auth.d.ts",
+      "default": "./src/browser-auth.js"
+    },
+    "./src": "./src/index.js",
+    "./src/*": "./src/*"
+  },
   "scripts": {
     "test": "node test/test_connection.js",
     "verify": "node scripts/verify_auth.js",

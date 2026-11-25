@@ -67,6 +67,75 @@ async function runTests() {
         bridgeServer.close();
     }
 
+    // Test 6: Universal ./sdk export (browser-safe client, mutation payloads, JWT expiry, safety guard)
+    console.log("• Test 6: Universal ./sdk export and CRUD payload shaping...");
+    const {
+        AIDGraphQLClient,
+        isJwtExpired,
+        formatFirebaseHeader,
+        assertPublishAllowed
+    } = require("../src/sdk");
+
+    const expFuture = Math.floor(Date.now() / 1000) + 3600;
+    const expPast = Math.floor(Date.now() / 1000) - 3600;
+    const fakeJwt = (exp) =>
+        `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({ exp })).toString("base64url")}.sig`;
+
+    assert.strictEqual(isJwtExpired(fakeJwt(expFuture)), false);
+    assert.strictEqual(isJwtExpired(fakeJwt(expPast)), true);
+    assert.strictEqual(formatFirebaseHeader("firebase abc"), "firebase abc");
+    assert.strictEqual(formatFirebaseHeader("abc"), "firebase abc");
+
+    assert.throws(() => assertPublishAllowed("mutation PublishScenario { publishScenario(...) }"), /SAFETY GUARD/);
+
+    let capturedCreateVars = null;
+    const mockSdk = new AIDGraphQLClient({
+        transport: {
+            async request(opName, _q, vars) {
+                if (opName === "CreateStoryCard") {
+                    capturedCreateVars = vars;
+                    return {
+                        createStoryCard: {
+                            code: "SUCCESS",
+                            success: true,
+                            message: "Created",
+                            storyCard: { id: vars.input.id, title: vars.input.title }
+                        }
+                    };
+                }
+                return {};
+            }
+        }
+    });
+    const created = await mockSdk.createStoryCard({ shortId: "ADV1", title: "Molly", keys: "molly" });
+    assert.strictEqual(created.storyCard.title, "Molly");
+    assert.strictEqual(capturedCreateVars.input.contentType, "adventure");
+    assert.strictEqual(capturedCreateVars.input.temperature, 1.0);
+    console.log("  ✔ Passed: Universal ./sdk verified.");
+
+    // Test 7: Universal ./browser-auth export
+    console.log("• Test 7: Universal ./browser-auth token storage and fetch observer...");
+    const { BrowserAidAuth } = require("../src/browser-auth");
+    const memStore = new Map();
+    const validTok = fakeJwt(expFuture);
+    const bAuth = new BrowserAidAuth({
+        storageCache: {
+            get: (k) => memStore.get(k) ?? null,
+            set: (k, v) => memStore.set(k, v)
+        },
+        targetWindow: {
+            localStorage: {
+                length: 1,
+                key: () => "firebase:authUser:apiKey:[DEFAULT]",
+                getItem: () => JSON.stringify({ stsTokenManager: { accessToken: validTok } })
+            }
+        }
+    });
+    const header = await bAuth.getAuthHeader();
+    assert.strictEqual(header, `firebase ${validTok}`);
+    assert.strictEqual(memStore.get("aid_last_auth_token"), validTok);
+    console.log("  ✔ Passed: Universal ./browser-auth verified.");
+
     console.log("------------------------------------------------------------------");
     console.log("🎉 ALL TESTS PASSED (100% OPERATIONAL)");
     console.log("==================================================================");

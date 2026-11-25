@@ -8,6 +8,7 @@
  */
 
 const config = require("./config");
+const { isJwtExpired, formatFirebaseHeader } = require("./jwt");
 
 let cachedToken = null;
 let tokenExpiresAt = 0;
@@ -71,25 +72,6 @@ async function signInWithEmailPassword(email, password) {
 }
 
 /**
- * Check if a JWT token has expired
- * @param {string} token 
- * @returns {boolean}
- */
-function isJwtExpired(token) {
-    try {
-        const raw = token.replace(/^firebase\s+/i, "").replace(/^bearer\s+/i, "");
-        const parts = raw.split(".");
-        if (parts.length !== 3) return false;
-        const payload = JSON.parse(Buffer.from(parts[1], "base64").toString("utf8"));
-        if (!payload.exp) return false;
-        // Expired if current time is within 60s of expiration
-        return Date.now() >= (payload.exp * 1000) - 60000;
-    } catch (_) {
-        return false;
-    }
-}
-
-/**
  * Get a valid Authorization header value for AI Dungeon's GraphQL API
  * @returns {Promise<string>} e.g. "firebase eyJhbGci..."
  */
@@ -97,11 +79,7 @@ async function getAuthHeader() {
     // 1. Check direct access token from .env or manual config
     if (config.accessToken) {
         if (!isJwtExpired(config.accessToken)) {
-            let token = config.accessToken.trim();
-            if (!token.toLowerCase().startsWith("firebase ") && !token.toLowerCase().startsWith("bearer ")) {
-                token = `firebase ${token}`;
-            }
-            return token;
+            return formatFirebaseHeader(config.accessToken);
         }
         // Token in .env has expired, clear it to trigger refresh
         config.accessToken = "";
@@ -109,13 +87,13 @@ async function getAuthHeader() {
 
     // 2. Cached token from previous sign-in
     if (cachedToken && Date.now() < tokenExpiresAt) {
-        return `firebase ${cachedToken}`;
+        return formatFirebaseHeader(cachedToken);
     }
 
     // 3. Automated sign-in via email & password if configured
     if (config.email && config.password) {
         const signData = await signInWithEmailPassword(config.email, config.password);
-        return `firebase ${signData.idToken}`;
+        return formatFirebaseHeader(signData.idToken);
     }
 
     return "";
@@ -134,5 +112,7 @@ function setAccessToken(token) {
 module.exports = {
     getAuthHeader,
     signInWithEmailPassword,
-    setAccessToken
+    setAccessToken,
+    isJwtExpired,
+    formatFirebaseHeader
 };
