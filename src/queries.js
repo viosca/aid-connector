@@ -156,11 +156,12 @@ const GET_STORY_CARDS_QUERY = `
 
 const GET_SCENARIO_QUERY = `
   query GetScenarioDetails($shortId: String, $viewPublished: Boolean) {
-    scenario(shortId: $shortId) {
+    scenario(shortId: $shortId, viewPublished: $viewPublished) {
       id
       shortId
       title
       description
+      advancedDescription
       published
       unlisted
       isScript
@@ -388,6 +389,7 @@ const UPDATE_SCENARIO_MUTATION = `
         shortId
         title
         description
+        advancedDescription
         state(viewPublished: false) {
           prompt
           plotEssentials
