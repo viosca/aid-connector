@@ -7,13 +7,22 @@ const { stripAuthPrefix, formatFirebaseHeader, decodeBase64Url, isJwtExpired } =
 
 const AID_DEFAULT_ENDPOINT = "https://api.aidungeon.com/graphql";
 
-function assertPublishAllowed(query, force = false) {
-    if (typeof query === "string" && query.includes("publishScenario") && !force) {
+function assertPublishAllowed(query, force = false, variables = {}) {
+    if (typeof query !== "string" || force) {
+        return;
+    }
+    if (query.includes("publishScenario")) {
         throw new Error(
             "[AIDGraphQLClient] SAFETY GUARD: Execution of 'publishScenario' was blocked. " +
             "Automated development and testing must use unpublished drafts (viewPublished: false) " +
             "to avoid consuming Latitude AI moderation quotas and altering public catalog listings. " +
             "To publish intentionally, pass { force: true }."
+        );
+    }
+    if (query.includes("scenarioVisibility") && variables?.visibility === "public") {
+        throw new Error(
+            "[AIDGraphQLClient] SAFETY GUARD: Public 'scenarioVisibility' transition was blocked. " +
+            "To transition a scenario to public visibility, pass { force: true }."
         );
     }
 }
@@ -61,6 +70,7 @@ class AIDGraphQLClient {
 
         let signal;
         let isRetry = false;
+        let optForce = false;
         if (typeof signalOrRetry === "boolean") {
             isRetry = signalOrRetry;
         } else if (signalOrRetry && typeof signalOrRetry === "object") {
@@ -69,10 +79,15 @@ class AIDGraphQLClient {
             } else {
                 signal = signalOrRetry.signal;
                 isRetry = Boolean(signalOrRetry.isRetry);
+                optForce = Boolean(signalOrRetry.force);
             }
         }
 
-        assertPublishAllowed(query, this.allowPublish || Boolean(variables && variables.force));
+        assertPublishAllowed(
+            query,
+            this.allowPublish || optForce || Boolean(variables && variables.force),
+            variables
+        );
 
         if (this.transport) {
             return this.transport.request(operationName, query, variables, signal);
@@ -357,8 +372,47 @@ class AIDGraphQLClient {
             shortId,
             pub: publication,
             force: options.force
-        });
+        }, { signal: options.signal, force: options.force });
         return data.publishScenario;
+    }
+
+    async scenarioVisibility(input, options = {}) {
+        const reqOpts = (options && "aborted" in options)
+            ? { signal: options }
+            : (options || {});
+        const variables = {
+            shortId: input.shortId,
+            visibility: input.visibility,
+            unpublish: input.unpublish,
+            asScript: input.asScript
+        };
+        const data = await this.request(
+            "ScenarioVisibility",
+            QUERIES.SCENARIO_VISIBILITY_MUTATION,
+            variables,
+            { signal: reqOpts.signal, force: reqOpts.force }
+        );
+        return unwrapMutationResult("ScenarioVisibility", data.scenarioVisibility);
+    }
+
+    async aiModerateScenario(input, signal) {
+        const data = await this.request(
+            "AiModerateScenario",
+            QUERIES.AI_MODERATE_SCENARIO_MUTATION,
+            { input },
+            signal
+        );
+        return data.aiModerateScenario;
+    }
+
+    async confirmAiModeration(input, signal) {
+        const data = await this.request(
+            "ConfirmAiModeration",
+            QUERIES.CONFIRM_AI_MODERATION_MUTATION,
+            { input },
+            signal
+        );
+        return data.confirmAiModeration;
     }
 
     async playAdventure(scenarioShortId, options = {}) {
@@ -413,7 +467,37 @@ class AIDGraphQLClient {
             { adventureShortId, scriptShortId, enabled },
             signal
         );
-        return data.setAdventureScriptEnabled;
+        return unwrapMutationResult("SetAdventureScriptEnabled", data.setAdventureScriptEnabled);
+    }
+
+    async attachAdventureScript(adventureShortId, scriptShortId, signal) {
+        const data = await this.request(
+            "AttachAdventureScript",
+            QUERIES.ATTACH_ADVENTURE_SCRIPT_MUTATION,
+            { adventureShortId, scriptShortId },
+            signal
+        );
+        return unwrapMutationResult("AttachAdventureScript", data.attachAdventureScript);
+    }
+
+    async detachAdventureScript(adventureShortId, scriptShortId, signal) {
+        const data = await this.request(
+            "DetachAdventureScript",
+            QUERIES.DETACH_ADVENTURE_SCRIPT_MUTATION,
+            { adventureShortId, scriptShortId },
+            signal
+        );
+        return unwrapMutationResult("DetachAdventureScript", data.detachAdventureScript);
+    }
+
+    async reorderAdventureScript(adventureShortId, scriptShortId, direction, signal) {
+        const data = await this.request(
+            "ReorderAdventureScript",
+            QUERIES.REORDER_ADVENTURE_SCRIPT_MUTATION,
+            { adventureShortId, scriptShortId, direction },
+            signal
+        );
+        return unwrapMutationResult("ReorderAdventureScript", data.reorderAdventureScript);
     }
 
     async attachScenarioScript(scenarioShortId, scriptShortId, signal) {
@@ -423,7 +507,7 @@ class AIDGraphQLClient {
             { scenarioShortId, scriptShortId },
             signal
         );
-        return data.attachScenarioScript;
+        return unwrapMutationResult("AttachScenarioScript", data.attachScenarioScript);
     }
 
     async detachScenarioScript(scenarioShortId, scriptShortId, signal) {
@@ -433,7 +517,27 @@ class AIDGraphQLClient {
             { scenarioShortId, scriptShortId },
             signal
         );
-        return data.detachScenarioScript;
+        return unwrapMutationResult("DetachScenarioScript", data.detachScenarioScript);
+    }
+
+    async setScenarioScriptEnabled(scenarioShortId, scriptShortId, enabled = true, signal) {
+        const data = await this.request(
+            "SetScenarioScriptEnabled",
+            QUERIES.SET_SCENARIO_SCRIPT_ENABLED_MUTATION,
+            { scenarioShortId, scriptShortId, enabled },
+            signal
+        );
+        return unwrapMutationResult("SetScenarioScriptEnabled", data.setScenarioScriptEnabled);
+    }
+
+    async reorderScenarioScript(scenarioShortId, scriptShortId, direction, signal) {
+        const data = await this.request(
+            "ReorderScenarioScript",
+            QUERIES.REORDER_SCENARIO_SCRIPT_MUTATION,
+            { scenarioShortId, scriptShortId, direction },
+            signal
+        );
+        return unwrapMutationResult("ReorderScenarioScript", data.reorderScenarioScript);
     }
 
     async getScenarioScripts(scenarioShortId, signal) {
@@ -459,6 +563,16 @@ class AIDGraphQLClient {
     async actionRequest(input, signal) {
         const data = await this.request("ActionRequest", QUERIES.ACTION_REQUEST_MUTATION, { input }, signal);
         return data.actionRequest;
+    }
+
+    async cancelActionRequest(input, signal) {
+        const data = await this.request(
+            "CancelActionRequest",
+            QUERIES.CANCEL_ACTION_REQUEST_MUTATION,
+            { input },
+            signal
+        );
+        return data.cancelActionRequest;
     }
 
     async checkActionRequest(input, signal) {

@@ -123,8 +123,14 @@ const GET_ADVENTURE_SCRIPTS_QUERY = `
       id
       shortId
       title
+      author
+      version
+      latestVersion
       enabled
+      localEnabled
       builtIn
+      error
+      status
     }
   }
 `;
@@ -156,7 +162,13 @@ const GET_SCENARIO_QUERY = `
       title
       description
       published
+      unlisted
+      isScript
+      scriptsEnabled
+      publishedVersion
+      hasUnpublishedChanges
       isPublishedSnapshot
+      recentScriptLogs
       createdAt
       updatedAt
       deletedAt
@@ -199,8 +211,14 @@ const GET_SCENARIO_SCRIPTS_QUERY = `
       id
       shortId
       title
+      author
+      version
+      latestVersion
       enabled
+      localEnabled
       builtIn
+      error
+      status
     }
   }
 `;
@@ -475,6 +493,56 @@ const SET_ADVENTURE_SCRIPT_ENABLED_MUTATION = `
   }
 `;
 
+const ATTACH_ADVENTURE_SCRIPT_MUTATION = `
+  mutation AttachAdventureScript(
+    $adventureShortId: String!
+    $scriptShortId: String!
+  ) {
+    attachAdventureScript(
+      adventureShortId: $adventureShortId
+      scriptShortId: $scriptShortId
+    ) {
+      code
+      success
+      message
+    }
+  }
+`;
+
+const DETACH_ADVENTURE_SCRIPT_MUTATION = `
+  mutation DetachAdventureScript(
+    $adventureShortId: String!
+    $scriptShortId: String!
+  ) {
+    detachAdventureScript(
+      adventureShortId: $adventureShortId
+      scriptShortId: $scriptShortId
+    ) {
+      code
+      success
+      message
+    }
+  }
+`;
+
+const REORDER_ADVENTURE_SCRIPT_MUTATION = `
+  mutation ReorderAdventureScript(
+    $adventureShortId: String!
+    $scriptShortId: String!
+    $direction: Int!
+  ) {
+    reorderAdventureScript(
+      adventureShortId: $adventureShortId
+      scriptShortId: $scriptShortId
+      direction: $direction
+    ) {
+      code
+      success
+      message
+    }
+  }
+`;
+
 const ATTACH_SCENARIO_SCRIPT_MUTATION = `
   mutation AttachScenarioScript(
     $scenarioShortId: String!
@@ -507,12 +575,106 @@ const DETACH_SCENARIO_SCRIPT_MUTATION = `
   }
 `;
 
+const SET_SCENARIO_SCRIPT_ENABLED_MUTATION = `
+  mutation SetScenarioScriptEnabled(
+    $scenarioShortId: String!
+    $scriptShortId: String!
+    $enabled: Boolean!
+  ) {
+    setScenarioScriptEnabled(
+      scenarioShortId: $scenarioShortId
+      scriptShortId: $scriptShortId
+      enabled: $enabled
+    ) {
+      code
+      success
+      message
+    }
+  }
+`;
+
+const REORDER_SCENARIO_SCRIPT_MUTATION = `
+  mutation ReorderScenarioScript(
+    $scenarioShortId: String!
+    $scriptShortId: String!
+    $direction: Int!
+  ) {
+    reorderScenarioScript(
+      scenarioShortId: $scenarioShortId
+      scriptShortId: $scriptShortId
+      direction: $direction
+    ) {
+      code
+      success
+      message
+    }
+  }
+`;
+
+const SCENARIO_VISIBILITY_MUTATION = `
+  mutation ScenarioVisibility(
+    $shortId: String!
+    $visibility: String!
+    $unpublish: Boolean
+    $asScript: Boolean
+  ) {
+    scenarioVisibility(
+      shortId: $shortId
+      visibility: $visibility
+      unpublish: $unpublish
+      asScript: $asScript
+    ) {
+      code
+      success
+      message
+      scenario {
+        id
+        shortId
+        published
+        unlisted
+        isScript
+        publishedVersion
+      }
+    }
+  }
+`;
+
+const AI_MODERATE_SCENARIO_MUTATION = `
+  mutation AiModerateScenario($input: AiModerateScenarioInput!) {
+    aiModerateScenario(input: $input) {
+      success
+      isProcessing
+      final_rating
+      message
+    }
+  }
+`;
+
+const CONFIRM_AI_MODERATION_MUTATION = `
+  mutation ConfirmAiModeration($input: ConfirmAiModerationInput!) {
+    confirmAiModeration(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
 const ACTION_REQUEST_MUTATION = `
   mutation ActionRequest($input: ActionRequestInput!) {
     actionRequest(input: $input) {
       success
       message
       errorContext
+    }
+  }
+`;
+
+const CANCEL_ACTION_REQUEST_MUTATION = `
+  mutation CancelActionRequest($input: CancelActionRequestInput!) {
+    cancelActionRequest(input: $input) {
+      code
+      success
+      message
     }
   }
 `;
@@ -552,11 +714,20 @@ const QUERIES = {
     DELETE_SCENARIO_MUTATION,
     RESTORE_SCENARIO_MUTATION,
     PUBLISH_SCENARIO_MUTATION,
+    SCENARIO_VISIBILITY_MUTATION,
+    AI_MODERATE_SCENARIO_MUTATION,
+    CONFIRM_AI_MODERATION_MUTATION,
     PLAY_ADVENTURE_MUTATION,
     SET_ADVENTURE_SCRIPT_ENABLED_MUTATION,
+    ATTACH_ADVENTURE_SCRIPT_MUTATION,
+    DETACH_ADVENTURE_SCRIPT_MUTATION,
+    REORDER_ADVENTURE_SCRIPT_MUTATION,
     ATTACH_SCENARIO_SCRIPT_MUTATION,
     DETACH_SCENARIO_SCRIPT_MUTATION,
+    SET_SCENARIO_SCRIPT_ENABLED_MUTATION,
+    REORDER_SCENARIO_SCRIPT_MUTATION,
     ACTION_REQUEST_MUTATION,
+    CANCEL_ACTION_REQUEST_MUTATION,
     CHECK_ACTION_REQUEST_MUTATION
 };
 

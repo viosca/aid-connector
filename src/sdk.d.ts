@@ -77,7 +77,7 @@ export declare class AIDGraphQLClient implements AidGraphQLTransport {
         operationName: string,
         query: string,
         variables?: Record<string, unknown>,
-        signalOrRetry?: AbortSignal | boolean | { signal?: AbortSignal; isRetry?: boolean }
+        signalOrRetry?: AbortSignal | boolean | { signal?: AbortSignal; isRetry?: boolean; force?: boolean }
     ): Promise<T>;
     getCurrentUser(signal?: AbortSignal): Promise<any>;
     getUserByUsername(username: string, signal?: AbortSignal): Promise<Record<string, unknown> | null>;
@@ -129,23 +129,54 @@ export declare class AIDGraphQLClient implements AidGraphQLTransport {
     ): Promise<AidMutationResponse>;
     deleteScenario(shortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
     restoreScenario(shortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
-    publishScenario(shortId: string, publication?: Record<string, unknown>, options?: { force?: boolean }): Promise<any>;
+    publishScenario(
+        shortId: string,
+        publication?: Record<string, unknown>,
+        options?: { force?: boolean; signal?: AbortSignal }
+    ): Promise<any>;
+    scenarioVisibility(
+        input: { shortId: string; visibility: string; unpublish?: boolean; asScript?: boolean },
+        options?: AbortSignal | { force?: boolean; signal?: AbortSignal }
+    ): Promise<AidMutationResponse>;
+    aiModerateScenario(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
+    confirmAiModeration(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
     playAdventure(scenarioShortId: string, options?: Record<string, unknown>): Promise<any>;
     setAdventureScriptEnabled(
         adventureShortId: string,
         scriptShortId: string,
         enabled?: boolean,
         signal?: AbortSignal
-    ): Promise<any>;
-    attachScenarioScript(scenarioShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<any>;
-    detachScenarioScript(scenarioShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<any>;
+    ): Promise<AidMutationResponse>;
+    attachAdventureScript(adventureShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    detachAdventureScript(adventureShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    reorderAdventureScript(
+        adventureShortId: string,
+        scriptShortId: string,
+        direction: number,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    attachScenarioScript(scenarioShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    detachScenarioScript(scenarioShortId: string, scriptShortId: string, signal?: AbortSignal): Promise<AidMutationResponse>;
+    setScenarioScriptEnabled(
+        scenarioShortId: string,
+        scriptShortId: string,
+        enabled?: boolean,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    reorderScenarioScript(
+        scenarioShortId: string,
+        scriptShortId: string,
+        direction: number,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
     getScenarioScripts(scenarioShortId: string, signal?: AbortSignal): Promise<any[]>;
     getAdventureScripts(adventureShortId: string, signal?: AbortSignal): Promise<any[]>;
     actionRequest(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
+    cancelActionRequest(input: { adventureId: string; key: string }, signal?: AbortSignal): Promise<any>;
     checkActionRequest(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
 }
 
-export declare function assertPublishAllowed(query: string, force?: boolean): void;
+export declare function assertPublishAllowed(query: string, force?: boolean, variables?: Record<string, unknown>): void;
 export declare function generateStoryCardId(): string;
 export declare function stripAuthPrefix(token: string): string;
 export declare function formatFirebaseHeader(token: string): string;
