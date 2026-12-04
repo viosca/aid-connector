@@ -20,6 +20,27 @@
     "./src": "./src/index.js",
     "./src/*": "./src/*"
   },
+  "files": [
+    "src",
+    "scripts/login.js",
+    "scripts/bridge.js",
+    "scripts/verify_auth.js",
+    "scripts/run_aid_test.js"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viosca/aid-connector.git"
+  },
+  "homepage": "https://github.com/viosca/aid-connector#readme",
+  "bugs": {
+    "url": "https://github.com/viosca/aid-connector/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test": "node test/test_connection.js",
     "verify": "node scripts/verify_auth.js",

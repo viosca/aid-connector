@@ -1,6 +1,6 @@
 # aid-connector 🧪
 
-![aid-connector Hero Banner](assets/aid-connector-banner.jpg)
+![aid-connector Hero Banner](https://raw.githubusercontent.com/viosca/aid-connector/main/assets/aid-connector-banner.jpg)
 
 <p align="center">
   <strong>Headless Scenario CI/CD, Regression Testing Harness, and Developer Bridge for AI Dungeon QuickJS Scripts</strong>
