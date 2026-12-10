@@ -82,6 +82,7 @@ const GET_ADVENTURE_QUERY = `
       }
       title
       description
+      image
       createdAt
       editedAt
       deletedAt
@@ -112,6 +113,11 @@ const GET_ADVENTURE_QUERY = `
         id
         type
         text
+        imageUrl
+        imageText
+        visualGenerationId
+        shareUrl
+        createdAt
       }
     }
   }
@@ -162,6 +168,7 @@ const GET_SCENARIO_QUERY = `
       title
       description
       advancedDescription
+      image
       published
       unlisted
       isScript
@@ -821,6 +828,112 @@ const DELETE_IMAGE_LIBRARY_COLLECTION_MUTATION = `
   }
 `;
 
+const UPLOAD_ALLOWANCE_QUERY = `
+  query UploadAllowance($mimeType: String, $purpose: ImageUploadPurpose, $filename: String) {
+    uploadAllowance(mimeType: $mimeType, purpose: $purpose, filename: $filename) {
+      dailyUploadCount
+      directUploadUrl
+      fileId
+      fileUploadCooldown
+    }
+  }
+`;
+
+const GET_IMAGE_MUTATION = `
+  mutation GetImage($input: GetImageInput) {
+    getImage(input: $input) {
+      code
+      success
+      message
+      action {
+        id
+        type
+        text
+        imageUrl
+        imageText
+        visualGenerationId
+        shareUrl
+        createdAt
+      }
+    }
+  }
+`;
+
+const UPDATE_ADVENTURE_IMAGE_MUTATION = `
+  mutation UpdateAdventureImage($shortId: String!, $image: String!, $generatedImageId: String) {
+    updateAdventureImage(shortId: $shortId, image: $image, generatedImageId: $generatedImageId) {
+      code
+      success
+      message
+      rejectionCategories
+      adventure {
+        id
+        shortId
+        image
+      }
+    }
+  }
+`;
+
+const UPDATE_ADVENTURE_UPLOAD_MUTATION = `
+  mutation UpdateAdventureUpload($shortId: String!, $uploadId: String!) {
+    updateAdventureUpload(shortId: $shortId, uploadId: $uploadId) {
+      code
+      success
+      message
+      rejectionCategories
+      adventure {
+        id
+        shortId
+        image
+      }
+    }
+  }
+`;
+
+const UPDATE_SCENARIO_IMAGE_MUTATION = `
+  mutation UpdateScenarioImage($shortId: String, $image: String) {
+    updateScenarioImage(shortId: $shortId, image: $image) {
+      code
+      success
+      message
+      rejectionCategories
+      scenario {
+        id
+        shortId
+        image
+      }
+    }
+  }
+`;
+
+const UPDATE_SCENARIO_UPLOAD_MUTATION = `
+  mutation UpdateScenarioUpload($shortId: String, $uploadId: String) {
+    updateScenarioUpload(shortId: $shortId, uploadId: $uploadId) {
+      code
+      success
+      message
+      rejectionCategories
+      scenario {
+        id
+        shortId
+        image
+      }
+    }
+  }
+`;
+
+const ATTACH_IMAGE_LIBRARY_IMAGE_MUTATION = `
+  mutation AttachImageLibraryImage($id: ID!, $contentType: String!, $shortId: String!, $framingUrl: String) {
+    attachImageLibraryImage(id: $id, contentType: $contentType, shortId: $shortId, framingUrl: $framingUrl) {
+      code
+      success
+      message
+      imageUrl
+    }
+  }
+`;
+
 const QUERIES = {
     USER_QUERY,
     PUBLIC_USER_QUERY,
@@ -865,7 +978,14 @@ const QUERIES = {
     UPDATE_IMAGE_LIBRARY_IMAGES_MUTATION,
     SET_IMAGE_LIBRARY_FAVORITE_MUTATION,
     SET_IMAGE_LIBRARY_REMOVED_MUTATION,
-    DELETE_IMAGE_LIBRARY_COLLECTION_MUTATION
+    DELETE_IMAGE_LIBRARY_COLLECTION_MUTATION,
+    UPLOAD_ALLOWANCE_QUERY,
+    GET_IMAGE_MUTATION,
+    UPDATE_ADVENTURE_IMAGE_MUTATION,
+    UPDATE_ADVENTURE_UPLOAD_MUTATION,
+    UPDATE_SCENARIO_IMAGE_MUTATION,
+    UPDATE_SCENARIO_UPLOAD_MUTATION,
+    ATTACH_IMAGE_LIBRARY_IMAGE_MUTATION
 };
 
 module.exports = {

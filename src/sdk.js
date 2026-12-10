@@ -60,7 +60,7 @@ class AIDGraphQLClient {
         this.fetchImpl = options.fetchImpl || (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : null);
         this.transport = options.transport || null;
         this.allowPublish = Boolean(options.allowPublish);
-        this.userAgent = options.userAgent || "aid-connector-sdk/0.2.0";
+        this.userAgent = options.userAgent || "aid-connector-sdk/0.2.2";
     }
 
     async request(operationName, query, variables = {}, signalOrRetry = undefined) {
@@ -649,6 +649,78 @@ class AIDGraphQLClient {
             signal
         );
         return unwrapMutationResult("DeleteImageLibraryCollection", data.deleteImageLibraryCollection);
+    }
+
+    async getUploadAllowance(options = {}, signal = undefined) {
+        const variables = {};
+        if (options?.mimeType) variables.mimeType = options.mimeType;
+        if (options?.purpose) variables.purpose = options.purpose;
+        if (options?.filename) variables.filename = options.filename;
+        const data = await this.request("UploadAllowance", QUERIES.UPLOAD_ALLOWANCE_QUERY, variables, signal);
+        return data.uploadAllowance || null;
+    }
+
+    async getImage(input, signal = undefined) {
+        const data = await this.request("GetImage", QUERIES.GET_IMAGE_MUTATION, { input }, signal);
+        return unwrapMutationResult("GetImage", data.getImage);
+    }
+
+    async updateAdventureImage(shortId, image, generatedImageId = undefined, signal = undefined) {
+        const variables = { shortId, image };
+        if (generatedImageId !== undefined) variables.generatedImageId = generatedImageId;
+        const data = await this.request(
+            "UpdateAdventureImage",
+            QUERIES.UPDATE_ADVENTURE_IMAGE_MUTATION,
+            variables,
+            signal
+        );
+        return unwrapMutationResult("UpdateAdventureImage", data.updateAdventureImage);
+    }
+
+    async updateAdventureUpload(shortId, uploadId, signal = undefined) {
+        const data = await this.request(
+            "UpdateAdventureUpload",
+            QUERIES.UPDATE_ADVENTURE_UPLOAD_MUTATION,
+            { shortId, uploadId },
+            signal
+        );
+        return unwrapMutationResult("UpdateAdventureUpload", data.updateAdventureUpload);
+    }
+
+    async updateScenarioImage(shortId, image, signal = undefined) {
+        const data = await this.request(
+            "UpdateScenarioImage",
+            QUERIES.UPDATE_SCENARIO_IMAGE_MUTATION,
+            { shortId, image },
+            signal
+        );
+        return unwrapMutationResult("UpdateScenarioImage", data.updateScenarioImage);
+    }
+
+    async updateScenarioUpload(shortId, uploadId, signal = undefined) {
+        const data = await this.request(
+            "UpdateScenarioUpload",
+            QUERIES.UPDATE_SCENARIO_UPLOAD_MUTATION,
+            { shortId, uploadId },
+            signal
+        );
+        return unwrapMutationResult("UpdateScenarioUpload", data.updateScenarioUpload);
+    }
+
+    async attachImageLibraryImage(input, signal = undefined) {
+        const variables = {
+            id: input.id,
+            contentType: input.contentType,
+            shortId: input.shortId
+        };
+        if (input.framingUrl !== undefined) variables.framingUrl = input.framingUrl;
+        const data = await this.request(
+            "AttachImageLibraryImage",
+            QUERIES.ATTACH_IMAGE_LIBRARY_IMAGE_MUTATION,
+            variables,
+            signal
+        );
+        return unwrapMutationResult("AttachImageLibraryImage", data.attachImageLibraryImage);
     }
 }
 

@@ -139,6 +139,41 @@ async function runTests() {
                 if (opName === "DeleteImageLibraryCollection") {
                     return { deleteImageLibraryCollection: { code: "200", success: true, updatedCount: 2 } };
                 }
+                if (opName === "UploadAllowance") {
+                    return {
+                        uploadAllowance: {
+                            dailyUploadCount: 1,
+                            directUploadUrl: "https://api.aidungeon.com/asset-image-upload?grant=test",
+                            fileId: "up1",
+                            fileUploadCooldown: false
+                        }
+                    };
+                }
+                if (opName === "GetImage") {
+                    return {
+                        getImage: {
+                            code: 200,
+                            success: true,
+                            message: "Retrieved image successfully",
+                            action: { id: vars.input.actionId || "2", type: "see", imageUrl: "https://images.aidungeon.com/test.jpg" }
+                        }
+                    };
+                }
+                if (opName === "UpdateAdventureUpload") {
+                    return { updateAdventureUpload: { code: 200, success: true, adventure: { id: "a1", shortId: vars.shortId, image: "https://images.aidungeon.com/adv.png" } } };
+                }
+                if (opName === "UpdateScenarioUpload") {
+                    return { updateScenarioUpload: { code: 200, success: true, scenario: { id: "s1", shortId: vars.shortId, image: "https://images.aidungeon.com/scn.png" } } };
+                }
+                if (opName === "UpdateAdventureImage") {
+                    return { updateAdventureImage: { code: 200, success: true, adventure: { id: "a1", shortId: vars.shortId, image: vars.image } } };
+                }
+                if (opName === "UpdateScenarioImage") {
+                    return { updateScenarioImage: { code: 200, success: true, scenario: { id: "s1", shortId: vars.shortId, image: vars.image } } };
+                }
+                if (opName === "AttachImageLibraryImage") {
+                    return { attachImageLibraryImage: { code: 200, success: true, imageUrl: "https://images.aidungeon.com/attached.png" } };
+                }
                 return {};
             }
         }
@@ -158,7 +193,21 @@ async function runTests() {
     assert.strictEqual(remImg.success, true);
     const delCol = await mediaSdk.deleteImageLibraryCollection("u1", "Portraits");
     assert.strictEqual(delCol.updatedCount, 2);
-    assert.strictEqual(sdkOps.length, 7);
+    const allowance = await mediaSdk.getUploadAllowance({ mimeType: "image/png", filename: "test.png" });
+    assert.strictEqual(allowance.fileId, "up1");
+    const gotImg = await mediaSdk.getImage({ adventureId: "a1", actionId: "2", imageText: "lantern" });
+    assert.strictEqual(gotImg.action.imageUrl, "https://images.aidungeon.com/test.jpg");
+    const advUp = await mediaSdk.updateAdventureUpload("ADV1", "up1");
+    assert.strictEqual(advUp.adventure.image, "https://images.aidungeon.com/adv.png");
+    const scnUp = await mediaSdk.updateScenarioUpload("SCN1", "up1");
+    assert.strictEqual(scnUp.scenario.image, "https://images.aidungeon.com/scn.png");
+    const advImg = await mediaSdk.updateAdventureImage("ADV1", "https://images.aidungeon.com/a.png");
+    assert.strictEqual(advImg.adventure.image, "https://images.aidungeon.com/a.png");
+    const scnImg = await mediaSdk.updateScenarioImage("SCN1", "https://images.aidungeon.com/s.png");
+    assert.strictEqual(scnImg.scenario.image, "https://images.aidungeon.com/s.png");
+    const attached = await mediaSdk.attachImageLibraryImage({ id: "img1", contentType: "scenario", shortId: "SCN1" });
+    assert.strictEqual(attached.imageUrl, "https://images.aidungeon.com/attached.png");
+    assert.strictEqual(sdkOps.length, 14);
 
     console.log("  ✔ Passed: Universal ./sdk verified.");
 

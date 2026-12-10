@@ -214,6 +214,44 @@ export declare class AIDGraphQLClient implements AidGraphQLTransport {
         after?: string,
         signal?: AbortSignal
     ): Promise<AidMutationResponse & { updatedCount?: number | null; continueAfter?: string | null }>;
+    getUploadAllowance(
+        options?: { mimeType?: string; purpose?: "OPENAI_MODERATED_ASSET_IMAGE" | string; filename?: string },
+        signal?: AbortSignal
+    ): Promise<{
+        dailyUploadCount: number;
+        directUploadUrl?: string | null;
+        fileId?: string | null;
+        fileUploadCooldown?: boolean | null;
+    } | null>;
+    getImage(
+        input: { adventureId?: string; actionId?: string; imageText?: string; key?: string },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { action?: Record<string, any> | null }>;
+    updateAdventureImage(
+        shortId: string,
+        image: string,
+        generatedImageId?: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { adventure?: { id: string; shortId: string; image?: string | null } | null; rejectionCategories?: string[] | null }>;
+    updateAdventureUpload(
+        shortId: string,
+        uploadId: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { adventure?: { id: string; shortId: string; image?: string | null } | null; rejectionCategories?: string[] | null }>;
+    updateScenarioImage(
+        shortId: string,
+        image: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { scenario?: { id: string; shortId: string; image?: string | null } | null; rejectionCategories?: string[] | null }>;
+    updateScenarioUpload(
+        shortId: string,
+        uploadId: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { scenario?: { id: string; shortId: string; image?: string | null } | null; rejectionCategories?: string[] | null }>;
+    attachImageLibraryImage(
+        input: { id: string; contentType: string; shortId: string; framingUrl?: string },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { imageUrl?: string | null }>;
 }
 
 export declare function assertPublishAllowed(query: string, force?: boolean, variables?: Record<string, unknown>): void;
