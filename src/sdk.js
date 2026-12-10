@@ -579,6 +579,77 @@ class AIDGraphQLClient {
         const data = await this.request("CheckActionRequest", QUERIES.CHECK_ACTION_REQUEST_MUTATION, { input }, signal);
         return data.checkActionRequest;
     }
+
+    async saveSettings(settings, adventureShortId = undefined, signal = undefined) {
+        const variables = { settings };
+        if (adventureShortId !== undefined) variables.adventureShortId = adventureShortId;
+        const data = await this.request("SaveUserSettings", QUERIES.SAVE_SETTINGS_MUTATION, variables, signal);
+        return unwrapMutationResult("SaveUserSettings", data.saveSettings);
+    }
+
+    async getImageLibrary(ownerId, options = {}, signal = undefined) {
+        const variables = { ownerId };
+        if (options?.first !== undefined) variables.first = options.first;
+        if (options?.after) variables.after = options.after;
+        const data = await this.request("ImageLibrary", QUERIES.IMAGE_LIBRARY_QUERY, variables, signal);
+        return data.imageLibrary || null;
+    }
+
+    async getImageLibraryFacets(ownerId, signal = undefined) {
+        const data = await this.request("ImageLibraryFacets", QUERIES.IMAGE_LIBRARY_FACETS_QUERY, { ownerId }, signal);
+        return data.imageLibraryFacets || null;
+    }
+
+    async updateImageLibraryImages(input, signal = undefined) {
+        const variables = {
+            ownerId: input.ownerId,
+            ids: input.ids
+        };
+        if (input.removed !== undefined) variables.removed = input.removed;
+        if (input.favorite !== undefined) variables.favorite = input.favorite;
+        if (input.addToCollection !== undefined) variables.addToCollection = input.addToCollection;
+        if (input.removeFromCollection !== undefined) variables.removeFromCollection = input.removeFromCollection;
+        if (input.title !== undefined) variables.title = input.title;
+        const data = await this.request(
+            "UpdateImageLibraryImages",
+            QUERIES.UPDATE_IMAGE_LIBRARY_IMAGES_MUTATION,
+            variables,
+            signal
+        );
+        return unwrapMutationResult("UpdateImageLibraryImages", data.updateImageLibraryImages);
+    }
+
+    async setImageLibraryFavorite(id, favorite, signal = undefined) {
+        const data = await this.request(
+            "SetImageLibraryFavorite",
+            QUERIES.SET_IMAGE_LIBRARY_FAVORITE_MUTATION,
+            { id, favorite },
+            signal
+        );
+        return unwrapMutationResult("SetImageLibraryFavorite", data.setImageLibraryFavorite);
+    }
+
+    async setImageLibraryRemoved(id, ownerId, removed = true, signal = undefined) {
+        const data = await this.request(
+            "SetImageLibraryRemoved",
+            QUERIES.SET_IMAGE_LIBRARY_REMOVED_MUTATION,
+            { id, ownerId, removed },
+            signal
+        );
+        return unwrapMutationResult("SetImageLibraryRemoved", data.setImageLibraryRemoved);
+    }
+
+    async deleteImageLibraryCollection(ownerId, name, after = undefined, signal = undefined) {
+        const variables = { ownerId, name };
+        if (after) variables.after = after;
+        const data = await this.request(
+            "DeleteImageLibraryCollection",
+            QUERIES.DELETE_IMAGE_LIBRARY_COLLECTION_MUTATION,
+            variables,
+            signal
+        );
+        return unwrapMutationResult("DeleteImageLibraryCollection", data.deleteImageLibraryCollection);
+    }
 }
 
 module.exports = {

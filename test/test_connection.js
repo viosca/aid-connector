@@ -111,6 +111,55 @@ async function runTests() {
     assert.strictEqual(created.storyCard.title, "Molly");
     assert.strictEqual(capturedCreateVars.input.contentType, "adventure");
     assert.strictEqual(capturedCreateVars.input.temperature, 1.0);
+
+    // Settings & Image Library SDK methods
+    const sdkOps = [];
+    const mediaSdk = new AIDGraphQLClient({
+        transport: {
+            async request(opName, _q, vars) {
+                sdkOps.push({ opName, vars });
+                if (opName === "SaveUserSettings") {
+                    return { saveSettings: { code: "SUCCESS", success: true, user: { id: "u1", settings: vars.settings } } };
+                }
+                if (opName === "ImageLibrary") {
+                    return { imageLibrary: { items: [{ id: "img1" }], endCursor: "c2", hasNextPage: true } };
+                }
+                if (opName === "ImageLibraryFacets") {
+                    return { imageLibraryFacets: { total: 1, partial: false } };
+                }
+                if (opName === "UpdateImageLibraryImages") {
+                    return { updateImageLibraryImages: { code: "200", success: true, updatedCount: 1 } };
+                }
+                if (opName === "SetImageLibraryFavorite") {
+                    return { setImageLibraryFavorite: { code: "200", success: true, image: { id: vars.id, favorite: vars.favorite } } };
+                }
+                if (opName === "SetImageLibraryRemoved") {
+                    return { setImageLibraryRemoved: { code: "200", success: true } };
+                }
+                if (opName === "DeleteImageLibraryCollection") {
+                    return { deleteImageLibraryCollection: { code: "200", success: true, updatedCount: 2 } };
+                }
+                return {};
+            }
+        }
+    });
+    const savedSettings = await mediaSdk.saveSettings({ theme: "dark" });
+    assert.strictEqual(savedSettings.user.settings.theme, "dark");
+    const libPage = await mediaSdk.getImageLibrary("u1", { first: 50, after: "c1" });
+    assert.strictEqual(libPage.items[0].id, "img1");
+    assert.strictEqual(libPage.endCursor, "c2");
+    const facets = await mediaSdk.getImageLibraryFacets("u1");
+    assert.strictEqual(facets.total, 1);
+    const updImg = await mediaSdk.updateImageLibraryImages({ ownerId: "u1", ids: ["img1"], title: "Hero" });
+    assert.strictEqual(updImg.updatedCount, 1);
+    const favImg = await mediaSdk.setImageLibraryFavorite("img1", true);
+    assert.strictEqual(favImg.image.favorite, true);
+    const remImg = await mediaSdk.setImageLibraryRemoved("img1", "u1", true);
+    assert.strictEqual(remImg.success, true);
+    const delCol = await mediaSdk.deleteImageLibraryCollection("u1", "Portraits");
+    assert.strictEqual(delCol.updatedCount, 2);
+    assert.strictEqual(sdkOps.length, 7);
+
     console.log("  ✔ Passed: Universal ./sdk verified.");
 
     // Test 7: Universal ./browser-auth export

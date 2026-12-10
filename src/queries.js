@@ -693,6 +693,134 @@ const CHECK_ACTION_REQUEST_MUTATION = `
   }
 `;
 
+const SAVE_SETTINGS_MUTATION = `
+  mutation SaveUserSettings($settings: JSONObject!, $adventureShortId: String) {
+    saveSettings(settings: $settings, adventureShortId: $adventureShortId) {
+      code
+      success
+      message
+      user {
+        id
+        settings
+      }
+    }
+  }
+`;
+
+const IMAGE_LIBRARY_QUERY = `
+  query ImageLibrary($ownerId: ID!, $first: Int, $after: ID) {
+    imageLibrary(ownerId: $ownerId, first: $first, after: $after) {
+      endCursor
+      hasNextPage
+      items {
+        id
+        url
+        thumbnailUrl
+        fallbackUrls
+        title
+        description
+        createdAt
+        source
+        favorite
+        origin {
+          contentType
+          shortId
+          title
+          url
+        }
+        usageType
+        usageLabel
+        width
+        height
+        bytes
+        extension
+        model
+        collections
+        field
+      }
+    }
+  }
+`;
+
+const IMAGE_LIBRARY_FACETS_QUERY = `
+  query ImageLibraryFacets($ownerId: ID!) {
+    imageLibraryFacets(ownerId: $ownerId) {
+      total
+      partial
+      origins { value label count recentRank }
+      usageTypes { value label count recentRank }
+      models { value label count recentRank }
+      extensions { value label count recentRank }
+      orientations { value label count recentRank }
+      collections { value label count recentRank }
+    }
+  }
+`;
+
+const UPDATE_IMAGE_LIBRARY_IMAGES_MUTATION = `
+  mutation UpdateImageLibraryImages(
+    $ownerId: ID!
+    $ids: [ID!]!
+    $removed: Boolean
+    $favorite: Boolean
+    $addToCollection: String
+    $removeFromCollection: String
+    $title: String
+  ) {
+    updateImageLibraryImages(
+      ownerId: $ownerId
+      ids: $ids
+      removed: $removed
+      favorite: $favorite
+      addToCollection: $addToCollection
+      removeFromCollection: $removeFromCollection
+      title: $title
+    ) {
+      code
+      success
+      message
+      updatedCount
+      continueAfter
+    }
+  }
+`;
+
+const SET_IMAGE_LIBRARY_FAVORITE_MUTATION = `
+  mutation SetImageLibraryFavorite($id: ID!, $favorite: Boolean!) {
+    setImageLibraryFavorite(id: $id, favorite: $favorite) {
+      code
+      success
+      message
+      image {
+        id
+        favorite
+      }
+    }
+  }
+`;
+
+const SET_IMAGE_LIBRARY_REMOVED_MUTATION = `
+  mutation SetImageLibraryRemoved($id: ID!, $ownerId: ID!, $removed: Boolean!) {
+    setImageLibraryRemoved(id: $id, ownerId: $ownerId, removed: $removed) {
+      code
+      success
+      message
+    }
+  }
+`;
+
+const DELETE_IMAGE_LIBRARY_COLLECTION_MUTATION = `
+  mutation DeleteImageLibraryCollection($ownerId: ID!, $name: String!, $after: ID) {
+    deleteImageLibraryCollection(ownerId: $ownerId, name: $name, after: $after) {
+      code
+      success
+      message
+      updatedCount
+      continueAfter
+    }
+  }
+`;
+
 const QUERIES = {
     USER_QUERY,
     PUBLIC_USER_QUERY,
@@ -730,7 +858,14 @@ const QUERIES = {
     REORDER_SCENARIO_SCRIPT_MUTATION,
     ACTION_REQUEST_MUTATION,
     CANCEL_ACTION_REQUEST_MUTATION,
-    CHECK_ACTION_REQUEST_MUTATION
+    CHECK_ACTION_REQUEST_MUTATION,
+    SAVE_SETTINGS_MUTATION,
+    IMAGE_LIBRARY_QUERY,
+    IMAGE_LIBRARY_FACETS_QUERY,
+    UPDATE_IMAGE_LIBRARY_IMAGES_MUTATION,
+    SET_IMAGE_LIBRARY_FAVORITE_MUTATION,
+    SET_IMAGE_LIBRARY_REMOVED_MUTATION,
+    DELETE_IMAGE_LIBRARY_COLLECTION_MUTATION
 };
 
 module.exports = {

@@ -1,6 +1,6 @@
 {
   "name": "aid-connector",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Headless scenario CI/CD, regression testing harness, and universal GraphQL SDK for AI Dungeon",
   "main": "src/index.js",
   "types": "src/index.d.ts",

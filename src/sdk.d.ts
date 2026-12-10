@@ -174,6 +174,46 @@ export declare class AIDGraphQLClient implements AidGraphQLTransport {
     actionRequest(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
     cancelActionRequest(input: { adventureId: string; key: string }, signal?: AbortSignal): Promise<any>;
     checkActionRequest(input: Record<string, unknown>, signal?: AbortSignal): Promise<any>;
+    saveSettings(
+        settings: Record<string, unknown>,
+        adventureShortId?: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { user?: { id?: string; settings?: Record<string, unknown> | null } | null }>;
+    getImageLibrary(
+        ownerId: string,
+        options?: { first?: number; after?: string | null },
+        signal?: AbortSignal
+    ): Promise<{ items: any[]; endCursor?: string | null; hasNextPage?: boolean } | null>;
+    getImageLibraryFacets(ownerId: string, signal?: AbortSignal): Promise<any>;
+    updateImageLibraryImages(
+        input: {
+            ownerId: string;
+            ids: string[];
+            removed?: boolean;
+            favorite?: boolean;
+            addToCollection?: string;
+            removeFromCollection?: string;
+            title?: string;
+        },
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { updatedCount?: number | null; continueAfter?: string | null }>;
+    setImageLibraryFavorite(
+        id: string,
+        favorite: boolean,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { image?: { id: string; favorite: boolean } | null }>;
+    setImageLibraryRemoved(
+        id: string,
+        ownerId: string,
+        removed?: boolean,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse>;
+    deleteImageLibraryCollection(
+        ownerId: string,
+        name: string,
+        after?: string,
+        signal?: AbortSignal
+    ): Promise<AidMutationResponse & { updatedCount?: number | null; continueAfter?: string | null }>;
 }
 
 export declare function assertPublishAllowed(query: string, force?: boolean, variables?: Record<string, unknown>): void;
