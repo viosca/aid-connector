@@ -17,6 +17,11 @@ const USER_QUERY = `
         shortId
         title
       }
+      followingUsernames
+      followers(limit: 100, offset: 0) {
+        id
+        title
+      }
     }
   }
 `;
@@ -43,6 +48,7 @@ const SEARCH_CONTENT_QUERY = `
         shortId
         title
         description
+        image
         contentType
         createdAt
         updatedAt
